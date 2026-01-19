@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{base}">
+<head>
+    <title>个人中心 - 文件管理系统</title>
+</head>
+<body>
+<div layout:fragment="content">
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-lg border-0 rounded-lg mt-5">
+            <div class="card-header justify-content-center">
+                <h3 class="font-weight-light my-2 text-center">
+                    <i class="bi bi-person-circle me-2"></i>个人中心
+                </h3>
+            </div>
+            <div class="card-body p-5">
+                <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+
+                <div class="list-group mb-4">
+                    <div class="list-group-item border-0 bg-light p-3 mb-4 rounded-3 d-flex align-items-center">
+                        <div class="me-3 text-primary">
+                            <i class="bi bi-person fs-4"></i>
+                        </div>
+                        <div>
+                            <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.7rem; letter-spacing: 1px;">用户名</small>   
+                            <span class="fs-5 fw-medium" th:text="${username}">Username</span>
+                        </div>
+                    </div>
+
+                    <div class="list-group-item border-0 bg-light p-3 mb-4 rounded-3 d-flex align-items-center">
+                        <div class="me-3 text-primary">
+                            <i class="bi bi-envelope fs-4"></i>
+                        </div>
+                        <div>
+                            <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.7rem; letter-spacing: 1px;">邮箱地址</small> 
+                            <span class="fs-5 fw-medium" th:text="${email}">Email</span> 
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-3">
+                    <a th:href="@{/change_password}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-key me-2"></i>修改密码
+                    </a>
+                    <a th:href="@{/upload}" class="btn btn-outline-secondary">
+                        <i class="bi bi-house me-2"></i>返回主页        
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>

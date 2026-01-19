@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{base}">
+<head>
+    <title>Admin Dashboard</title>
+</head>
+<body>
+<div layout:fragment="content">
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="h3"><i class="bi bi-speedometer2 me-2"></i>文件分享管理系统</h1>
+            <p class="text-muted">管理用户和系统设置</p>
+        </div>
+        <div class="col-auto">
+            <a th:href="@{/upload}" class="btn btn-outline-primary">
+                <i class="bi bi-house me-2"></i>返回主页
+            </a>
+        </div>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+    <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 border-start border-4 border-primary h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <h6 class="text-muted mb-1">总用户数</h6>
+                            <h2 class="mb-0 fw-bold" th:text="${stats.total_users}">0</h2>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-circle">
+                            <i class="bi bi-people text-primary fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 border-start border-4 border-success h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <h6 class="text-muted mb-1">总文件数</h6>
+                            <h2 class="mb-0 fw-bold" th:text="${stats.total_files}">0</h2>
+                        </div>
+                        <div class="bg-success bg-opacity-10 p-3 rounded-circle">
+                            <i class="bi bi-file-earmark-text text-success fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 border-start border-4 border-info h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <h6 class="text-muted mb-1">已用存储</h6>
+                            <h2 class="mb-0 fw-bold"><span th:text="${stats.total_size_mb}">0</span> <span class="fs-6 text-muted">MB</span></h2>
+                        </div>
+                        <div class="bg-info bg-opacity-10 p-3 rounded-circle">
+                            <i class="bi bi-hdd text-info fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">文件类型分布</h5>
+                </div>
+                <div class="card-body">
+                    <div style="height: 300px;">
+                        <canvas id="fileTypeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">用户列表</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">ID</th>
+                            <th>用户名</th>
+                            <th>邮箱</th>
+                            <th>角色</th>
+                            <th class="text-end pe-4">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="user : ${users}">
+                            <td class="ps-4 text-muted" th:text="'#' + ${user.id}">#1</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-circle bg-primary text-white me-2" style="width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85em;">
+                                        <span th:text="${#strings.substring(user.username,0,1).toUpperCase()}">U</span>
+                                    </div>
+                                    <span class="fw-medium" th:text="${user.username}">Username</span>
+                                </div>
+                            </td>
+                            <td th:text="${user.email}">Email</td>
+                            <td>
+                                <span th:if="${user.isAdmin}" class="badge bg-success rounded-pill">
+                                    <i class="bi bi-shield-lock-fill me-1"></i>管理员
+                                </span>
+                                <span th:unless="${user.isAdmin}" class="badge bg-secondary rounded-pill">普通用户</span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <form th:action="@{/admin/delete_user/{id}(id=${user.id})}" method="post" class="d-inline delete-user-form" th:data-username="${user.username}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" th:disabled="${current_user.id == user.id}" title="删除用户">
+                                        <i class="bi bi-trash"></i> 删除
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <h2 class="mt-5 mb-3">系统审计日志 (最近100条)</h2>
+    <div class="table-responsive mb-5">
+        <table class="table table-striped table-hover bg-white shadow-sm rounded">
+            <thead class="table-light">
+                <tr>
+                    <th>时间</th>
+                    <th>操作人</th>
+                    <th>动作</th>
+                    <th>详情</th>
+                    <th>IP地址</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="log : ${logs}">
+                    <td th:text="${#temporals.format(log.timestamp, 'yyyy-MM-dd HH:mm:ss')}">Time</td>
+                    <td>
+                        <span th:if="${log.user != null}" th:text="${log.user.username}">Username</span>
+                        <span th:if="${log.user == null}" class="text-muted" th:text="${log.username}">Username</span>
+                    </td>
+                    <td>
+                        <span class="badge" 
+                              th:classappend="${#strings.contains(log.action, 'DELETE') or #strings.contains(log.action, 'FAILED') ? 'bg-danger' : (#strings.contains(log.action, 'LOGIN') ? 'bg-success' : 'bg-primary')}"
+                              th:text="${log.action}">Action</span>
+                    </td>
+                    <td th:text="${log.details}">Details</td>
+                    <td th:text="${log.ipAddress}">IP</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(logs)}">
+                    <td colspan="5" class="text-center text-muted">暂无日志记录</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', function() {
+        const forms = document.querySelectorAll('.delete-user-form');
+        forms.forEach(form => {
+            form.addEventListener('submit', function(event) {
+                const username = this.getAttribute('data-username');
+                if (!confirm(`确定要删除用户 "${username}" 吗？此操作不可撤销。`)) {
+                    event.preventDefault();
+                }
+            });
+        });
+
+        // Chart
+        const ctx = document.getElementById('fileTypeChart').getContext('2d');
+        const labels = /*[[${chart_data.labels}]]*/ [];
+        const counts = /*[[${chart_data.counts}]]*/ [];
+
+        const chartData = {
+            labels: labels,
+            datasets: [{
+                label: '文件数量',
+                data: counts,
+                backgroundColor: [
+                    'rgba(54, 162, 235, 0.6)',
+                    'rgba(255, 99, 132, 0.6)',
+                    'rgba(255, 206, 86, 0.6)',
+                    'rgba(75, 192, 192, 0.6)',
+                    'rgba(153, 102, 255, 0.6)',
+                    'rgba(255, 159, 64, 0.6)'
+                ],
+                borderWidth: 1
+            }]
+        };
+        
+        new Chart(ctx, {
+            type: 'bar', // or doughnut
+            data: chartData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+</div>
+</body>
+</html>

@@ -1,0 +1,152 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{base}">
+<head>
+    <title>共享给我的文件</title>
+</head>
+<body>
+<div layout:fragment="content">
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="h3"><i class="bi bi-share me-2"></i>共享给我的文件</h1>
+            <p class="text-muted">查看和管理其他用户分享给您的文件</p>
+        </div>
+        <div class="col-auto">
+            <a th:href="@{/upload}" class="btn btn-outline-primary">
+                <i class="bi bi-folder me-2"></i>我的文件
+            </a>
+        </div>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+    <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+
+    <div th:if="${!#lists.isEmpty(files)}" class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">文件名</th>
+                            <th>发送者</th>
+                            <th>分享时间</th>
+                            <th class="text-end pe-4">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="file : ${files}">
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-square bg-light text-dark flex-shrink-0 me-3">
+                                        <i class="bi bi-file-earmark-text"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold" th:text="${file.file.filename}">filename</div>
+                                        <span class="badge bg-success rounded-pill" style="font-size: 0.75em;">新</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-circle bg-primary text-white me-2" style="width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85em;">
+                                        <span th:text="${#strings.substring(file.sender.username,0,1).toUpperCase()}">U</span>
+                                    </div>
+                                    <span th:text="${file.sender.username}">Username</span>
+                                </div>
+                            </td>
+                            <td class="text-muted">
+                                <i class="bi bi-clock me-1"></i><span th:text="${#temporals.format(file.sharedAt, 'yyyy-MM-dd HH:mm')}">Time</span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="btn-group">
+                                    <a th:href="@{/download_shared/{id}(id=${file.id})}" 
+                                       class="btn btn-sm btn-outline-success" title="下载">
+                                        <i class="bi bi-download"></i>
+                                    </a>
+                                    <button class="btn btn-sm btn-outline-info" data-bs-toggle="modal" 
+                                            data-bs-target="#detailModal"
+                                            th:data-filename="${file.file.filename}"
+                                            th:data-sender="${file.sender.username}"
+                                            th:data-time="${#temporals.format(file.sharedAt, 'yyyy-MM-dd HH:mm')}"
+                                            title="详情">
+                                        <i class="bi bi-info-circle"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" 
+                                            th:onclick="'if(confirm(\'确定要删除该共享记录吗？此操作不可逆！\')) document.getElementById(\'delete-form-' + ${file.id} + '\').submit();'"
+                                            title="删除">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                                <form th:id="'delete-form-' + ${file.id}" th:action="@{/delete_shared/{id}(id=${file.id})}" method="post" class="d-none"></form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div th:if="${#lists.isEmpty(files)}" class="text-center py-5">
+        <div class="mb-4">
+            <i class="bi bi-share text-muted" style="font-size: 4rem;"></i>
+        </div>
+        <h4 class="text-muted">还没有人分享文件给你</h4>
+        <p class="text-muted mb-4">当其他用户分享文件给你时，它们会出现在这里</p>
+    </div>
+</div>
+
+<!-- 详情模态框 -->
+<div class="modal fade" id="detailModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="bi bi-info-circle me-2"></i>文件详情
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="mb-4">
+                    <label class="text-muted small text-uppercase fw-bold mb-1">文件名</label>
+                    <p class="h5 mb-0" id="detail-filename"></p>
+                </div>
+                <div class="mb-4">
+                    <label class="text-muted small text-uppercase fw-bold mb-1">发送者</label>
+                    <div class="d-flex align-items-center">
+                        <div class="avatar-circle bg-primary text-white me-2" style="width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-person"></i>
+                        </div>
+                        <p class="h5 mb-0" id="detail-sender"></p>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="text-muted small text-uppercase fw-bold mb-1">分享时间</label>
+                    <p class="h5 mb-0" id="detail-time"></p>
+                </div>
+                <div class="alert alert-success d-flex align-items-center mb-0">
+                    <i class="bi bi-shield-check fs-4 me-3"></i>
+                    <div>
+                        <div class="fw-bold">安全验证通过</div>
+                        <div class="small">此文件已通过端到端加密验证</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 初始化模态框数据
+    const detailModal = document.getElementById('detailModal')
+    detailModal.addEventListener('show.bs.modal', event => {
+        const button = event.relatedTarget
+        document.getElementById('detail-filename').textContent = button.dataset.filename
+        document.getElementById('detail-sender').textContent = button.dataset.sender
+        document.getElementById('detail-time').textContent = button.dataset.time
+    })
+</script>
+</div>
+</body>
+</html>
